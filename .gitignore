@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+.venv/
+분류별_결과.csv
+분류별_그래프.png
