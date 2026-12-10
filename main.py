@@ -103,7 +103,44 @@ def 결과_저장(남김, 설정, 경로="분류별_결과.csv"):
     print(f"CSV 저장 완료: {경로}")
 
 
-def main(csv_저장=False):
+def 그래프_저장(남김, 설정, 경로="분류별_그래프.png"):
+    """분류별 합계를 막대그래프로 저장한다. 한글 폰트가 없으면 영문을 사용한다."""
+    if not 남김:
+        print("그래프를 만들 데이터가 없습니다.")
+        return
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from matplotlib import font_manager
+    except ImportError:
+        print("그래프 기능을 사용하려면 python -m pip install matplotlib 을 실행하세요.")
+        return
+    합계, _, _ = 분류별_집계(남김)
+    분류들 = sorted(합계, key=lambda k: -합계[k])
+    설치폰트 = {f.name for f in font_manager.fontManager.ttflist}
+    한글폰트 = next((f for f in ("Malgun Gothic", "AppleGothic", "Noto Sans CJK KR", "NanumGothic") if f in 설치폰트), None)
+    if 한글폰트:
+        제목, 축, 이름 = "분류별 소비 합계", "금액 (원)", 분류들
+    else:
+        영문 = {"기타": "Other", "쇼핑": "Shopping", "구독": "Subscription", "여가": "Leisure", "교육": "Education"}
+        제목, 축 = "Spending by category", "Amount (KRW)"
+        이름 = [영문.get(k, f"Category {i+1}") for i, k in enumerate(분류들)]
+    with plt.rc_context({"font.family": 한글폰트} if 한글폰트 else {}):
+        fig, ax = plt.subplots(figsize=(8, 5))
+        bars = ax.bar(이름, [합계[k] for k in 분류들])
+        ax.set_title(제목)
+        ax.set_ylabel(축)
+        ax.bar_label(bars, labels=[f"{합계[k]:,}" for k in 분류들], padding=3)
+        ax.margins(y=0.15)
+        ax.ticklabel_format(style="plain", axis="y")
+        fig.tight_layout()
+        fig.savefig(경로, dpi=150)
+        plt.close(fig)
+    print(f"그래프 저장 완료: {경로}")
+
+
+def main(csv_저장=False, 그래프=False):
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
 
@@ -123,10 +160,13 @@ def main(csv_저장=False):
     분석하고_출력하기(남김, 설정)
     if csv_저장:
         결과_저장(남김, 설정)
+    if 그래프:
+        그래프_저장(남김, 설정)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="소비기록 분석")
     parser.add_argument("--export", action="store_true", help="분류별 결과 CSV 저장")
+    parser.add_argument("--chart", action="store_true", help="분류별 그래프 PNG 저장")
     args = parser.parse_args()
-    main(csv_저장=args.export)
+    main(csv_저장=args.export, 그래프=args.chart)
