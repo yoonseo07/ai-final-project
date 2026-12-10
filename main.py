@@ -4,9 +4,8 @@
 실행
     python3 main.py
 
-주의
-    이 코드는 어딘가 고장나 있습니다. 어디가 왜 고장났는지 찾는 것이
-    13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
+추가 기능
+    python main.py --export --chart
 """
 import csv
 import argparse
