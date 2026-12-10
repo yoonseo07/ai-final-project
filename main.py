@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import argparse
 
 import config
 
@@ -91,7 +92,18 @@ def 분석하고_출력하기(남김, 설정):
 
 
 
-def main():
+def 결과_저장(남김, 설정, 경로="분류별_결과.csv"):
+    """분류별 합계, 건수, 최댓값을 엑셀에서도 읽기 쉬운 CSV로 저장한다."""
+    합계, 건수, 최대 = 분류별_집계(남김)
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["분류", f"합계({설정['단위']})", "건수", f"최댓값({설정['단위']})"])
+        for 분류 in sorted(합계, key=lambda k: -합계[k]):
+            writer.writerow([분류, 합계[분류], 건수[분류], 최대[분류]])
+    print(f"CSV 저장 완료: {경로}")
+
+
+def main(csv_저장=False):
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
 
@@ -109,7 +121,12 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+    if csv_저장:
+        결과_저장(남김, 설정)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="소비기록 분석")
+    parser.add_argument("--export", action="store_true", help="분류별 결과 CSV 저장")
+    args = parser.parse_args()
+    main(csv_저장=args.export)
