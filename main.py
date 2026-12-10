@@ -20,8 +20,8 @@ def 읽기(경로):
         with open(경로, encoding="utf-8") as f:
             for 행 in csv.DictReader(f):
                 행들.append(행)
-    except:
-        return []
+    except (OSError, UnicodeError, csv.Error) as 오류:
+        raise ValueError(f"CSV 파일을 읽을 수 없습니다: {경로}") from 오류
     return 행들
 
 
@@ -102,7 +102,11 @@ def main():
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
 
-    행들 = 읽기(설정["파일"])
+    try:
+        행들 = 읽기(설정["파일"])
+    except ValueError as 오류:
+        print(f"오류: {오류}")
+        return
     print("읽은 행 수: %d" % len(행들))
 
     남김, 버림 = 정제(행들, 설정)
